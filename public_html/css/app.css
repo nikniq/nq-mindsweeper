@@ -420,3 +420,15 @@ a.who { text-decoration: none; }
 @media (max-width: 560px) {
     .hud { gap: 10px; }
 }
+
+/* Badges */
+.badges { margin: .5rem auto 0; max-width: 40rem; font-size: .9rem; }
+.badges summary { cursor: pointer; color: var(--muted); text-align: center; }
+.badges summary span { font-variant-numeric: tabular-nums; }
+.badges ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .4rem; }
+.badges li { display: flex; gap: .5rem; align-items: center; padding: .4rem .55rem; border: 1px solid rgba(255, 255, 255, .08); border-radius: 8px; opacity: .55; }
+.badges li.got { opacity: 1; border-color: rgba(255, 211, 77, .45); background: rgba(255, 211, 77, .07); }
+.badges li .icon { font-size: 1.2rem; }
+.badges li strong { display: block; font-size: .85rem; }
+.badges li small { color: var(--muted); font-size: .75rem; }
+.badge-earned { margin: .3rem 0 0; color: #ffd34d; font-weight: 600; animation: flag-pop .4s ease-out; }

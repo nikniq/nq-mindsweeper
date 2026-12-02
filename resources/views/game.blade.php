@@ -67,6 +67,11 @@
 
         <p id="stats" class="stats"></p>
 
+        <details class="badges">
+            <summary>Badges <span id="badges-count"></span></summary>
+            <ul id="badges-list"></ul>
+        </details>
+
         <p class="help">
             Click to reveal. Right-click or long-press to flag, or switch on flag mode. Click a number with all its flags placed to clear around it.
             Keys: arrows move, Space reveals, F flags, H gives a hint (adds 10 seconds), G switches no-guessing boards, N starts a new game, M toggles music, 1–5 change difficulty.

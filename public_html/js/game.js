@@ -68,6 +68,46 @@
 
     // Per-difficulty record kept in this browser: played, won, best (ms), streak.
     const stats = load('stats', {}) || {};
+
+    // Badges: goals that unlock once and are kept in this browser.
+    const BADGES = [
+        { id: 'first', icon: '🏁', name: 'First sweep', how: 'Win any game', test: () => true },
+        { id: 'expert', icon: '🎖', name: 'Expert', how: 'Win on Expert', test: (g) => g.difficulty === 'expert' },
+        { id: 'quick', icon: '⚡', name: 'Quick hands', how: 'Win Beginner in under 10 seconds', test: (g) => g.difficulty === 'beginner' && g.ms < 10000 },
+        { id: 'swift', icon: '🚀', name: 'Swift', how: 'Win Intermediate in under 60 seconds', test: (g) => g.difficulty === 'intermediate' && g.ms < 60000 },
+        { id: 'noflags', icon: '🙌', name: 'No flags needed', how: 'Win Intermediate or Expert without placing a flag', test: (g) => g.big && g.flags === 0 },
+        { id: 'unaided', icon: '🧠', name: 'Unaided', how: 'Win Intermediate or Expert without a hint', test: (g) => g.big && g.hints === 0 },
+        { id: 'efficient', icon: '🎯', name: 'Not a click wasted', how: 'Win at 100% efficiency', test: (g) => g.clicks <= g.needed },
+        { id: 'streak', icon: '🔥', name: 'On fire', how: 'Win three ranked games in a row', test: (g) => g.streak >= 3 },
+        { id: 'daily', icon: '📅', name: 'Daily sweeper', how: 'Win the daily board', test: (g) => g.difficulty === DAILY },
+        { id: 'logic', icon: '🧩', name: 'Pure logic', how: 'Win a no-guessing board', test: (g) => g.logic },
+        { id: 'revenge', icon: '↩', name: 'Revenge', how: 'Win a board you lost by replaying it', test: (g) => g.replay },
+    ];
+    const badges = new Set(load('badges', []) || []);
+
+    function awardBadges(game) {
+        const fresh = BADGES.filter((b) => !badges.has(b.id) && b.test(game));
+        if (!fresh.length) return [];
+        fresh.forEach((b) => badges.add(b.id));
+        save('badges', [...badges]);
+        renderBadges();
+        return fresh;
+    }
+
+    function renderBadges() {
+        const list = document.getElementById('badges-list');
+        document.getElementById('badges-count').textContent = `${badges.size} of ${BADGES.length}`;
+        list.replaceChildren(...BADGES.map((b) => {
+            const li = document.createElement('li');
+            const got = badges.has(b.id);
+            li.className = got ? 'got' : '';
+            li.title = b.how;
+            li.innerHTML = `<span class="icon" aria-hidden="true">${got ? b.icon : '🔒'}</span><span><strong></strong><small></small></span>`;
+            li.querySelector('strong').textContent = b.name;
+            li.querySelector('small').textContent = b.how;
+            return li;
+        }));
+    }
     let flagMode = false;
 
     let cols, rows, mineCount, mines, adjacent, state, cells;
@@ -238,6 +278,7 @@
             for (const field of ['cols', 'rows', 'mines']) customForm.elements[field].value = DIFFICULTIES[CUSTOM][field];
         }
         resultDetail.hidden = true;
+        document.querySelectorAll('.badge-earned').forEach((el) => el.remove());
         resultShare.hidden = true;
         resultReplay.hidden = true;
 
@@ -548,6 +589,7 @@
     }
 
     function win() {
+        const flagsPlaced = flagCount;
         const ms = finish('won');
         for (let i = 0; i < cols * rows; i++) {
             if (mines[i] && state[i] !== FLAGGED) {
@@ -575,6 +617,18 @@
         resultDetail.textContent = `Board difficulty (3BV) ${needed} · ${(needed / (ms / 1000)).toFixed(2)} per second · `
             + `${clicks} clicks · ${Math.min(100, Math.round((needed / clicks) * 100))}% efficient`;
         resultDetail.hidden = false;
+
+        const earned = awardBadges({
+            difficulty, ms, clicks, needed, flags: flagsPlaced, hints: hintsUsed,
+            big: difficulty === 'intermediate' || difficulty === 'expert',
+            streak: ranked ? record().streak : 0, logic: logicGame, replay: Boolean(replay),
+        });
+        if (earned.length) {
+            const line = document.createElement('p');
+            line.className = 'badge-earned';
+            line.textContent = 'Badge earned: ' + earned.map((b) => `${b.icon} ${b.name}`).join(', ');
+            resultDetail.after(line);
+        }
 
         if (difficulty === DAILY && ranked) {
             shareText = `${root.dataset.app} daily ${DAY}: cleared in ${time}s${hints}. ${location.origin}`;
@@ -908,5 +962,6 @@
         if (lastBoard && lastBoard.difficulty === difficulty) newGame(lastBoard);
     });
 
+    renderBadges();
     newGame();
 })();
