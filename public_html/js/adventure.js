@@ -1301,6 +1301,78 @@
         requestAnimationFrame(frame);
     }
 
+    // ---- Ambient weather ----------------------------------------------
+    // A see-through layer over the map with particles that suit the land
+    // the adventurer stands in. Drawn apart from the map so it costs little.
+    const AMBIENCE = {
+        grass: { count: 18, colour: [255, 236, 140], size: [1.2, 2.4], vx: [-6, 6], vy: [-6, 6], glow: true, wander: 1 },
+        tree: { count: 16, colour: [214, 150, 70], size: [2, 3.5], vx: [-10, 14], vy: [14, 26], leaf: true },
+        reed: { count: 20, colour: [170, 220, 200], size: [1, 2], vx: [-4, 4], vy: [-12, -5], glow: true },
+        snow: { count: 46, colour: [240, 246, 255], size: [1, 2.6], vx: [-10, 4], vy: [18, 38] },
+        ember: { count: 30, colour: [255, 140, 60], size: [1, 2.2], vx: [-6, 6], vy: [-30, -14], glow: true, wander: 0.6 },
+    };
+    const ambient = document.createElement('canvas');
+    ambient.className = 'ambient';
+    ambient.setAttribute('aria-hidden', 'true');
+    canvas.after(ambient);
+    const ag = ambient.getContext('2d');
+    let motes = [], moteKind = null, lastAmbient = 0;
+    const rand = (range) => range[0] + Math.random() * (range[1] - range[0]);
+
+    function spawnMote(style, w, h, anywhere) {
+        const m = { x: Math.random() * w, y: Math.random() * h, vx: rand(style.vx), vy: rand(style.vy), r: rand(style.size), phase: Math.random() * 6.28, spin: Math.random() * 6.28 };
+        if (!anywhere) {
+            if (m.vy > 4) m.y = -6; else if (m.vy < -4) m.y = h + 6;
+        }
+        return m;
+    }
+
+    function ambience(now) {
+        requestAnimationFrame(ambience);
+        if (now - lastAmbient < 33) return;
+        const dt = Math.min(0.1, (now - lastAmbient) / 1000);
+        lastAmbient = now;
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (ambient.width !== Math.round(w * dpr) || ambient.height !== Math.round(h * dpr)) {
+            ambient.width = Math.round(w * dpr);
+            ambient.height = Math.round(h * dpr);
+        }
+        const kind = (currentBiome || BIOMES[0]).detail;
+        const style = AMBIENCE[kind];
+        if (kind !== moteKind) {
+            moteKind = kind;
+            motes = Array.from({ length: style.count }, () => spawnMote(style, w, h, true));
+        }
+        ag.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ag.clearRect(0, 0, w, h);
+        if (world.over) return;
+        const [r, g2, b] = style.colour;
+        for (const m of motes) {
+            m.phase += dt * 2;
+            m.x += (m.vx + (style.wander ? Math.sin(m.phase) * 8 * style.wander : 0) + (style.leaf ? Math.sin(m.phase) * 14 : 0)) * dt;
+            m.y += (m.vy + (style.wander ? Math.cos(m.phase * 0.8) * 6 * style.wander : 0)) * dt;
+            if (m.y > h + 8 || m.y < -8 || m.x < -8 || m.x > w + 8) Object.assign(m, spawnMote(style, w, h, false));
+            const alpha = style.glow ? 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(m.phase * 1.7)) : 0.75;
+            if (style.glow) {
+                ag.fillStyle = `rgba(${r}, ${g2}, ${b}, ${alpha * 0.25})`;
+                ag.beginPath();
+                ag.arc(m.x, m.y, m.r * 3.2, 0, Math.PI * 2);
+                ag.fill();
+            }
+            ag.fillStyle = `rgba(${r}, ${g2}, ${b}, ${alpha})`;
+            ag.beginPath();
+            if (style.leaf) {
+                m.spin += dt * 2.5;
+                ag.ellipse(m.x, m.y, m.r * 1.4, m.r * 0.7 * Math.abs(Math.cos(m.spin)) + 0.4, m.spin, 0, Math.PI * 2);
+            } else {
+                ag.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            }
+            ag.fill();
+        }
+    }
+    if (!reducedMotion) requestAnimationFrame(ambience);
+
     // ---- Input ----------------------------------------------------------
 
     function cellAtPointer(e) {
