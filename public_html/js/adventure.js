@@ -1045,6 +1045,7 @@
     const reveals = new Map();   // recently opened cells: key -> { t, delay }
     let floaters = [];           // rising '+gold' labels from pickups
     function floatText(x, y, text, colour) {
+        if (reducedMotion) return;
         floaters.push({ x, y, text, colour, t: performance.now() });
         if (floaters.length > 6) floaters.shift();
     }

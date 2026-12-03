@@ -422,7 +422,7 @@ a.who { text-decoration: none; }
 }
 
 /* Badges */
-.badges { margin: .5rem auto 0; max-width: 40rem; font-size: .9rem; }
+.badges { margin: .5rem auto 0; width: 100%; max-width: 40rem; font-size: .9rem; }
 .badges summary { cursor: pointer; color: var(--muted); text-align: center; }
 .badges summary span { font-variant-numeric: tabular-nums; }
 .badges ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .4rem; }
