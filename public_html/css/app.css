@@ -164,8 +164,9 @@ button.link:hover { color: var(--text); }
     gap: 2px;
     padding: 8px;
     border-radius: 10px;
-    background: var(--surface);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(124, 156, 255, .07), transparent 60%), var(--surface);
     border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 12px 30px rgba(0, 0, 0, .35);
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -229,6 +230,17 @@ button.link:hover { color: var(--text); }
 
 .n1 { color: #7c9cff; } .n2 { color: #5fd39a; } .n3 { color: #ff7b7b; } .n4 { color: #c792ea; }
 .n5 { color: #ffb454; } .n6 { color: #5ccfe6; } .n7 { color: #f0f0f0; } .n8 { color: #9aa1bd; }
+.cell.open[class*=" n"] { text-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 0 calc(var(--size) * .3) color-mix(in srgb, currentColor 45%, transparent); }
+.cell.hit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 150, 110, .9);
+    pointer-events: none;
+    animation: shockwave .6s ease-out forwards;
+}
+.cell.shine { animation: shine .7s ease-out backwards; }
 
 .result {
     max-width: 560px;
@@ -358,13 +370,17 @@ button.link:hover { color: var(--text); }
 @keyframes pulse { 50% { background: var(--accent); } }
 @keyframes flag-pop { from { background-size: 120%, auto; } }
 @keyframes pop { from { transform: scale(1.6); } }
+@keyframes shockwave { from { transform: scale(.4); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
+@keyframes shine {
+    35% { background-color: color-mix(in srgb, var(--good) 55%, var(--cell-open)); box-shadow: 0 0 12px rgba(95, 211, 154, .55); }
+}
 @keyframes shake {
     25% { transform: translateX(-5px); }
     50% { transform: translateX(4px); }
     75% { transform: translateX(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .board, .cell, .cell::after, .adv-toast { animation: none !important; transition: none !important; }
+    .board, .cell, .cell::after, .cell::before, .adv-toast { animation: none !important; transition: none !important; }
 }
 
 .help { max-width: 560px; margin: 0; color: var(--muted); font-size: .9rem; text-align: center; }

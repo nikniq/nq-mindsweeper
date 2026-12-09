@@ -598,6 +598,15 @@
             }
         }
         minesLeftEl.textContent = 0;
+        // A wave of light sweeps out from the last cell opened.
+        const from = focusIdx ?? 0;
+        for (let i = 0; i < cols * rows; i++) {
+            if (state[i] !== REVEALED) continue;
+            const el = cells[i];
+            el.classList.remove('shine');
+            el.style.animationDelay = Math.min(distance(from, i) * 40, 900) + 'ms';
+            el.classList.add('shine');
+        }
         audio.play('win');
         const time = (ms / 1000).toFixed(2);
         const hints = hintsUsed
