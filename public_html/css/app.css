@@ -449,3 +449,12 @@ a.who { text-decoration: none; }
 .badges li strong { display: block; font-size: .85rem; }
 .badges li small { color: var(--muted); font-size: .75rem; }
 .badge-earned { margin: .3rem 0 0; color: #ffd34d; font-weight: 600; animation: flag-pop .4s ease-out; }
+
+/* Paused classic board: hidden so the clock can stop fairly */
+.board.paused { position: relative; }
+.board.paused .cell { filter: blur(8px) brightness(.5); }
+.board.paused::after {
+    content: "Paused · tap to resume";
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--text); font-weight: 700; letter-spacing: .03em; cursor: pointer;
+}

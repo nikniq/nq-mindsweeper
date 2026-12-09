@@ -114,6 +114,8 @@
     let firstIdx = null;
     let replay = null, lastBoard = null; // a lost board, kept for practice
     let placed, over, revealedCount, flagCount, startedAt, tick, focusIdx;
+    let pausedAt = null;
+    const pauseBtn = document.getElementById('pause');
     // startIdx: the cell a daily board must be opened from. ranked: whether
     // this run counts (a daily board only counts the first time it is played).
     let startIdx, ranked, penaltyMs, hintsUsed, clicks, shareText;
@@ -213,6 +215,7 @@
     }
 
     function newGame(again = null) {
+        if (pausedAt !== null) { pausedAt = null; boardEl.classList.remove('paused'); pauseBtn.setAttribute('aria-pressed', false); pauseBtn.lastChild.textContent = ' Pause'; }
         replay = again;
         // Walking away from a game in progress counts as a loss.
         if (placed && !over) recordResult(false);
@@ -555,6 +558,25 @@
         }
     }
 
+    // Pausing hides the board, so the clock can stop without giving anyone
+    // free thinking time.
+    function setPaused(on) {
+        if (on && (!placed || over || pausedAt !== null)) return;
+        if (!on && pausedAt === null) return;
+        if (on) {
+            pausedAt = performance.now();
+            clearInterval(tick);
+        } else {
+            startedAt += performance.now() - pausedAt;
+            pausedAt = null;
+            tick = setInterval(() => { timerEl.textContent = (elapsed() / 1000).toFixed(1); }, 100);
+        }
+        boardEl.classList.toggle('paused', on);
+        pauseBtn.setAttribute('aria-pressed', on);
+        pauseBtn.lastChild.textContent = on ? ' Resume' : ' Pause';
+        setTip(on ? 'Paused. The board is hidden and the clock has stopped. Press P or Resume to carry on.' : '');
+    }
+
     function finish(kind) {
         over = true;
         clearInterval(tick);
@@ -745,6 +767,7 @@
     }
 
     function hint() {
+        if (pausedAt !== null) return;
         if (over || building) return;
         if (!placed) {
             if (startIdx !== null) mark(startIdx, 'hint');
@@ -860,6 +883,7 @@
 
     boardEl.addEventListener('click', (e) => {
         if (suppressClick) { suppressClick = false; return; }
+        if (pausedAt !== null) return setPaused(false);
         const i = cellIndex(e.target);
         if (i === null || over || building) return;
         if (state[i] === REVEALED) return chord(i);
@@ -895,6 +919,7 @@
     boardEl.addEventListener('keydown', (e) => {
         const i = cellIndex(e.target);
         if (i === null || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (pausedAt !== null) return;
         if (e.key === 'f' || e.key === 'F') {
             if (!over) toggleFlag(i);
             e.stopPropagation(); // keep the page-level F shortcut out of it
@@ -913,16 +938,24 @@
         if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
         if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
         const key = e.key.toLowerCase();
-        if (key === 'n' || key === 'r') return newGame();
+        if (key === 'n' || key === 'r') return confirmAbandon() && newGame();
         if (key === 'f') return setFlagMode(!flagMode);
         if (key === 'm') return setMusic(!audio.music);
         if (key === 'h') return hint();
+        if (key === 'p') return setPaused(pausedAt === null);
         if (key === 'g') return setLogicMode(!logicMode);
         const choice = Object.keys(DIFFICULTIES)[Number(key) - 1];
         if (choice) setDifficulty(choice);
     });
 
+    // Leaving a ranked game part way counts as a loss, so check first.
+    function confirmAbandon() {
+        if (!placed || over || !ranked || revealedCount < 10) return true;
+        return window.confirm('Leave this game? It will count as a loss and end your win streak.');
+    }
+
     function setDifficulty(key) {
+        if (key !== difficulty && !confirmAbandon()) return;
         // Count the abandoned game against the board it was played on.
         if (placed && !over) { recordResult(false); over = true; }
         difficulty = key;
@@ -933,7 +966,7 @@
     document.querySelectorAll('[data-difficulty]').forEach((b) => {
         b.addEventListener('click', () => setDifficulty(b.dataset.difficulty));
     });
-    document.getElementById('new-game').addEventListener('click', newGame);
+    document.getElementById('new-game').addEventListener('click', () => confirmAbandon() && newGame());
     customForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const board = customBoard(Object.fromEntries(new FormData(customForm)));
@@ -943,6 +976,8 @@
     });
     flagModeBtn.addEventListener('click', () => setFlagMode(!flagMode));
     hintBtn.addEventListener('click', hint);
+    pauseBtn.addEventListener('click', () => setPaused(pausedAt === null));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
     logicBtn.setAttribute('aria-pressed', logicMode);
     logicBtn.addEventListener('click', () => setLogicMode(!logicMode));
     shareBtn.addEventListener('click', share);
