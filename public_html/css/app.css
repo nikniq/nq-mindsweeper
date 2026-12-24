@@ -496,3 +496,56 @@ a.who { text-decoration: none; }
 .adv-intro .btn { display: block; margin: 0 auto; }
 .adv-saved { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
 .adv-saved:empty { display: none; }
+
+/* Front-page marketing: the adventure banner and the pitch below the game */
+.new-badge { display: inline-block; margin-left: 2px; padding: 1px 6px; border-radius: 999px; background: #f6c945; color: #1b1d2b; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
+.adv-banner {
+    display: flex; align-items: center; gap: 14px; width: min(100%, 640px);
+    padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text);
+    background: linear-gradient(120deg, rgba(196, 155, 255, .18), rgba(246, 201, 69, .12) 60%, rgba(95, 211, 154, .12));
+    border: 1px solid rgba(196, 155, 255, .45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+    transition: transform .15s, border-color .15s;
+}
+.adv-banner:hover { transform: translateY(-1px); border-color: #f6c945; }
+.adv-banner-art {
+    flex: none; width: 54px; height: 54px; border-radius: 12px;
+    background: url("../images/og-adventure.png") 50% 50% / 420% auto no-repeat, #1b2030;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+.adv-banner-text { display: flex; flex-direction: column; gap: 1px; font-size: .88rem; color: var(--muted); line-height: 1.35; }
+.adv-banner-text strong { color: var(--text); font-size: 1.02rem; }
+.adv-banner-kicker { color: #f6c945; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.adv-banner-cta { margin-left: auto; flex: none; padding: 7px 14px; border-radius: 999px; background: #f6c945; color: #1b1d2b; font-weight: 700; font-size: .9rem; }
+
+.pitch { width: min(100%, 980px); margin: 56px auto 8px; padding: 0 4px; }
+.pitch > h2 { text-align: center; font-size: 1.5rem; margin: 0 0 20px; }
+.pitch-hero {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center;
+    padding: 18px; border-radius: 16px; text-decoration: none; color: var(--muted);
+    background: var(--surface); border: 1px solid rgba(196, 155, 255, .35);
+}
+.pitch-hero img { width: 100%; height: auto; border-radius: 10px; display: block; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+.pitch-hero h3 { margin: 2px 0 10px; color: var(--text); font-size: 1.35rem; }
+.pitch-hero ul { margin: 0 0 16px; padding-left: 1.1rem; line-height: 1.5; font-size: .95rem; }
+.pitch-hero li { margin-bottom: 6px; }
+.pitch-hero strong { color: var(--text); }
+.pitch-hero:hover .btn { filter: brightness(1.08); }
+.pitch-kicker { margin: 0; color: #f6c945; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pitch-proof { margin: 10px 0 0; font-size: .85rem; }
+.pitch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.pitch-grid > div { padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.pitch-grid span { font-size: 1.3rem; }
+.pitch-grid h3 { margin: 6px 0 4px; font-size: 1rem; }
+.pitch-grid p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+@media (max-width: 760px) {
+    .pitch-hero { grid-template-columns: 1fr; }
+    .pitch-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+    .adv-banner { gap: 10px; padding: 10px 12px; }
+    .adv-banner-art { width: 44px; height: 44px; }
+    .adv-banner-text > span:last-child { display: none; }
+    .adv-banner-cta { padding: 6px 10px; font-size: .82rem; }
+    .new-badge { display: none; }
+}

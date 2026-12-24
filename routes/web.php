@@ -4,11 +4,16 @@ use App\Http\Controllers\AdventureScoreController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NikniqController;
 use App\Http\Controllers\ScoreController;
+use App\Models\AdventureScore;
 use App\Models\Score;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 // Anyone can play; an account is only needed to appear on the leaderboard.
-Route::view('/', 'game', ['difficulties' => Score::DIFFICULTIES])->name('game');
+Route::get('/', fn () => view('game', [
+    'difficulties' => Score::DIFFICULTIES,
+    'journeys' => Cache::remember('front.journeys', 300, fn (): int => AdventureScore::count()),
+]))->name('game');
 Route::view('/adventure', 'adventure')->name('adventure');
 Route::get('/leaderboard', [ScoreController::class, 'index'])->name('leaderboard');
 Route::post('/scores', [ScoreController::class, 'store'])->middleware('throttle:30,1')->name('scores.store');

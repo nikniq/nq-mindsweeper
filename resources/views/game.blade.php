@@ -9,6 +9,16 @@
              data-app="{{ config('app.name') }}"
              data-score-url="{{ route('scores.store') }}"
              data-authed="{{ auth()->check() ? '1' : '0' }}">
+        <a class="adv-banner" href="{{ route('adventure') }}">
+            <span class="adv-banner-art" aria-hidden="true"></span>
+            <span class="adv-banner-text">
+                <span class="adv-banner-kicker">New · Adventure mode</span>
+                <strong>Minesweeper with no edges.</strong>
+                <span>Walk an endless land, find the shrines and step through gates to new places.</span>
+            </span>
+            <span class="adv-banner-cta">Set out <span aria-hidden="true">→</span></span>
+        </a>
+
         <div class="difficulty" role="group" aria-label="Difficulty">
             @foreach ($difficulties as $key => $d)
                 <button type="button" data-difficulty="{{ $key }}" title="{{ $d['cols'] }}×{{ $d['rows'] }}, {{ $d['mines'] }} mines">{{ $d['label'] }}</button>
@@ -79,6 +89,34 @@
             Keys: arrows move, Space reveals, F flags, H gives a hint (adds 10 seconds), P pauses, G switches no-guessing boards, N starts a new game, M toggles music, 1–5 change difficulty.
             @guest No account needed to play. @endguest
         </p>
+    </section>
+
+    <section class="pitch" aria-labelledby="pitch-title">
+        <h2 id="pitch-title">More than a board of mines</h2>
+
+        <a class="pitch-hero" href="{{ route('adventure') }}">
+            <img src="{{ asset('images/og-adventure.png') }}" alt="An adventurer with a lantern on a map of numbered cells, chests and a glowing shrine" width="1200" height="630" loading="lazy">
+            <div>
+                <p class="pitch-kicker">Adventure mode</p>
+                <h3>An endless map, one step at a time</h3>
+                <ul>
+                    <li><strong>Explore without edges.</strong> Every step uncovers more land: meadows, forests, marshes, frozen steppe and ash.</li>
+                    <li><strong>Find the shrines.</strong> Each place hides a few. Visit them all and its gate opens to the next place, with more shrines and more mines.</li>
+                    <li><strong>Keep your hearts.</strong> A mine costs one. Gather gold from chests, scout ahead or throw a bomb when the numbers run out.</li>
+                </ul>
+                <span class="btn">Start an adventure</span>
+                @if ($journeys > 0)
+                    <p class="pitch-proof">{{ number_format($journeys) }} {{ Str::plural('journey', $journeys) }} on the leaderboard so far.</p>
+                @endif
+            </div>
+        </a>
+
+        <div class="pitch-grid">
+            <div><span aria-hidden="true">📅</span><h3>Daily board</h3><p>The same mines for everyone each day. One try, one ranking.</p></div>
+            <div><span aria-hidden="true">🧠</span><h3>No guessing</h3><p>Boards you can always solve by logic, never by luck.</p></div>
+            <div><span aria-hidden="true">🏆</span><h3>Leaderboards &amp; badges</h3><p>Race the clock, chase the farthest journey, unlock 11 badges.</p></div>
+            <div><span aria-hidden="true">♪</span><h3>Music &amp; sound</h3><p>A calm soundtrack and crisp effects, all made in your browser.</p></div>
+        </div>
     </section>
 @endsection
 

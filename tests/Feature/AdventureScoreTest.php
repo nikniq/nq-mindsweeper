@@ -58,4 +58,17 @@ class AdventureScoreTest extends TestCase
             ->assertSeeInOrder(['Ace', '1,200', '3', '2', 'Bee', '800'])
             ->assertDontSee('400');
     }
+
+    public function test_front_page_promotes_adventure_mode_with_share_tags(): void
+    {
+        AdventureScore::factory()->count(3)->create();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Minesweeper with no edges.')
+            ->assertSee('Start an adventure')
+            ->assertSee('3 journeys on the leaderboard so far.')
+            ->assertSee('<meta property="og:image" content="'.asset('images/og-adventure.png').'">', false)
+            ->assertSee(route('adventure'));
+    }
 }

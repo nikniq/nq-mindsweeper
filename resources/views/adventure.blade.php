@@ -1,6 +1,8 @@
 @extends('layout')
 
 @section('title', 'Adventure')
+@section('description', 'Adventure mode: minesweeper with no edges. Walk an endless land, read the numbers, find the shrines and step through gates to new places.')
+@section('og_title', 'Adventure mode · '.config('app.name'))
 
 @section('content')
     <section class="adventure" id="adventure"
