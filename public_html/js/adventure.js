@@ -477,6 +477,35 @@
             + `uncovered ${world.explored} cells and gathered ${world.gold} gold. `
             + `Score ${final}${isBest ? ', a new best!' : ` (best ${best}).`}`;
         overEl.hidden = false;
+        submitJourney(final);
+    }
+
+    // Put the journey on the leaderboard for signed-in players.
+    async function submitJourney(final) {
+        const section = $('adventure'), savedEl = $('adv-over-saved');
+        const url = section.dataset.saveUrl, board = section.dataset.leaderboardUrl;
+        savedEl.replaceChildren();
+        if (!url) {
+            savedEl.innerHTML = `<a href="${section.dataset.loginUrl}">Log in</a> to put your journeys on the <a href="${board}">leaderboard</a>.`;
+            return;
+        }
+        savedEl.textContent = 'Saving your journey…';
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify({ score: final, places: world.places.length + 1, explored: Math.min(world.explored, final) }),
+            });
+            if (!response.ok) throw new Error(String(response.status));
+            const result = await response.json();
+            savedEl.innerHTML = `Saved. Your best journey ranks <strong>#${result.rank}</strong> on the <a href="${board}">leaderboard</a>.`;
+        } catch (e) {
+            savedEl.textContent = 'Your journey could not be saved to the leaderboard.';
+        }
     }
 
     function changed() {

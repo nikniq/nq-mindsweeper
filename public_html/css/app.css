@@ -494,3 +494,5 @@ a.who { text-decoration: none; }
 .adv-intro li { margin-bottom: 6px; }
 .adv-intro strong { color: var(--text); }
 .adv-intro .btn { display: block; margin: 0 auto; }
+.adv-saved { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+.adv-saved:empty { display: none; }

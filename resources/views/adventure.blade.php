@@ -3,7 +3,10 @@
 @section('title', 'Adventure')
 
 @section('content')
-    <section class="adventure" id="adventure">
+    <section class="adventure" id="adventure"
+             data-save-url="{{ auth()->check() ? route('adventure.scores.store') : '' }}"
+             data-login-url="{{ route('login') }}"
+             data-leaderboard-url="{{ route('leaderboard', ['difficulty' => \App\Models\AdventureScore::TAB]) }}">
         <header class="place">
             <p class="place-level" id="adv-place-level">Place 1</p>
             <h1 id="adv-place" class="place-name">Somewhere</h1>
@@ -70,6 +73,7 @@
             <div id="adv-over" class="adv-over" hidden>
                 <h2>Journey over</h2>
                 <p id="adv-over-text"></p>
+                <p id="adv-over-saved" class="adv-saved"></p>
                 <button type="button" id="adv-restart" class="btn">Set out into a new world</button>
             </div>
         </div>

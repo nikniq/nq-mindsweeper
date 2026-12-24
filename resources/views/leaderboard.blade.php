@@ -10,13 +10,36 @@
             @foreach (\App\Models\Score::DIFFICULTIES as $key => $d)
                 <a href="{{ route('leaderboard', ['difficulty' => $key]) }}" @class(['active' => $key === $difficulty])>{{ $d['label'] }}</a>
             @endforeach
+            <a href="{{ route('leaderboard', ['difficulty' => \App\Models\AdventureScore::TAB]) }}" @class(['active' => $difficulty === \App\Models\AdventureScore::TAB])>Adventure</a>
         </div>
 
         @if ($difficulty === \App\Models\Score::DAILY)
             <p class="sub">Today's board ({{ $day }}, UTC). Everyone plays the same mines and only a first attempt counts.</p>
         @endif
 
-        @if ($rows->isEmpty())
+        @if ($difficulty === \App\Models\AdventureScore::TAB)
+            <p class="sub">Each player's best journey in adventure mode. Journeys are saved when they end, for players who are logged in.</p>
+            @if ($rows->isEmpty())
+                <p class="empty">No journeys yet. <a href="{{ route('adventure') }}">Set out on one.</a></p>
+            @else
+                <table class="scores">
+                    <thead>
+                        <tr><th>#</th><th>Player</th><th class="num">Best score</th><th class="num">Places</th><th class="num">Journeys</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($rows as $i => $row)
+                            <tr @class(['me' => auth()->id() === (int) $row->user_id])>
+                                <td>{{ $i + 1 }}</td>
+                                <td>{{ $row->name }}</td>
+                                <td class="num">{{ number_format($row->best) }}</td>
+                                <td class="num">{{ $row->places }}</td>
+                                <td class="num">{{ $row->journeys }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        @elseif ($rows->isEmpty())
             <p class="empty">No times yet for this difficulty. <a href="{{ route('game') }}">Be the first.</a></p>
         @else
             <table class="scores">

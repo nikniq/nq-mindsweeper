@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdventureScore;
 use App\Models\Score;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -13,6 +15,13 @@ class ScoreController extends Controller
     public function index(Request $request): View
     {
         $difficulty = $request->query('difficulty');
+        if ($difficulty === AdventureScore::TAB) {
+            return view('leaderboard', [
+                'difficulty' => $difficulty,
+                'rows' => $this->adventureRows(),
+                'day' => Score::today(),
+            ]);
+        }
         if (! isset(Score::DIFFICULTIES[$difficulty])) {
             $difficulty = 'beginner';
         }
@@ -34,6 +43,23 @@ class ScoreController extends Controller
             'rows' => $rows,
             'day' => Score::today(),
         ]);
+    }
+
+    /**
+     * Each player's best adventure journey, highest score first.
+     *
+     * @return Collection<int, object{user_id: int, name: string, best: int, places: int, journeys: int}>
+     */
+    private function adventureRows(): Collection
+    {
+        return AdventureScore::query()
+            ->join('users', 'users.id', '=', 'adventure_scores.user_id')
+            ->groupBy('users.id', 'users.name')
+            ->selectRaw('users.id as user_id, users.name, MAX(adventure_scores.score) as best, MAX(adventure_scores.places) as places, COUNT(*) as journeys')
+            ->orderByDesc('best')
+            ->limit(25)
+            ->toBase()
+            ->get();
     }
 
     /**

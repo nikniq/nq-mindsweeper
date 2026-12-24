@@ -84,4 +84,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Score::class);
     }
+
+    public function adventureScores(): HasMany
+    {
+        return $this->hasMany(AdventureScore::class);
+    }
 }
