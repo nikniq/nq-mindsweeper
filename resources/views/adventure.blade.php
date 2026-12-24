@@ -57,6 +57,16 @@
                 <button type="button" id="adv-zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
             </div>
             <p id="adv-toast" class="adv-toast" role="status" aria-live="polite" hidden></p>
+            <div id="adv-intro" class="adv-intro" role="dialog" aria-labelledby="adv-intro-title" hidden>
+                <h2 id="adv-intro-title">Welcome, adventurer</h2>
+                <ul>
+                    <li><strong>Tap a cell to walk there.</strong> Numbers tell you how many mines touch that cell.</li>
+                    <li><strong>Long-press or right-click to flag</strong> a cell you think hides a mine. Each mine you step on costs a heart.</li>
+                    <li><strong>Follow the compass to the shrines.</strong> Visit them all to open the gate to the next place.</li>
+                    <li><strong>Drag to look around;</strong> pinch, scroll or use + and − to zoom.</li>
+                </ul>
+                <button type="button" id="adv-intro-ok" class="btn">Got it, let's go</button>
+            </div>
             <div id="adv-over" class="adv-over" hidden>
                 <h2>Journey over</h2>
                 <p id="adv-over-text"></p>

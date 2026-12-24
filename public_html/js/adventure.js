@@ -1598,6 +1598,19 @@
     else window.addEventListener('resize', resize);
 
     const resumed = load();
+
+    // A short welcome for first-time players; the full rules sit below the map.
+    const intro = $('adv-intro');
+    let introSeen = false;
+    try { introSeen = localStorage.getItem('adventureIntro') === '1'; } catch (e) { /* ignore */ }
+    if (!introSeen && !resumed) {
+        intro.hidden = false;
+        $('adv-intro-ok').addEventListener('click', () => {
+            intro.hidden = true;
+            try { localStorage.setItem('adventureIntro', '1'); } catch (e) { /* ignore */ }
+            canvas.focus({ preventScroll: true });
+        });
+    }
     if (!resumed) newWorld();
     resize();
     currentBiome = biomeAt(world.px, world.py);
