@@ -25,10 +25,20 @@ class AdventureScoreTest extends TestCase
         $this->assertDatabaseHas('adventure_scores', ['user_id' => $user->id, 'score' => 500, 'places' => 2]);
     }
 
-    public function test_guests_and_impossible_journeys_are_refused(): void
+    public function test_guests_best_journey_is_saved_when_they_register(): void
     {
-        $this->postJson('/adventure/scores', ['score' => 500, 'places' => 2, 'explored' => 400])->assertUnauthorized();
+        $this->postJson('/adventure/scores', ['score' => 500, 'places' => 2, 'explored' => 400])->assertAccepted();
+        $this->postJson('/adventure/scores', ['score' => 300, 'places' => 1, 'explored' => 200])->assertAccepted();
+        $this->assertDatabaseCount('adventure_scores', 0);
 
+        $this->post('/register', ['email' => 'new@example.com'])->assertRedirect('/leaderboard');
+
+        $user = User::query()->where('email', 'new@example.com')->sole();
+        $this->assertSame([500], $user->adventureScores()->pluck('score')->all());
+    }
+
+    public function test_impossible_journeys_are_refused(): void
+    {
         $this->actingAs(User::factory()->create())
             ->postJson('/adventure/scores', ['score' => 100, 'places' => 0, 'explored' => 400])
             ->assertJsonValidationErrors(['places', 'explored']);

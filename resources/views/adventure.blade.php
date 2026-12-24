@@ -4,7 +4,8 @@
 
 @section('content')
     <section class="adventure" id="adventure"
-             data-save-url="{{ auth()->check() ? route('adventure.scores.store') : '' }}"
+             data-save-url="{{ route('adventure.scores.store') }}"
+             data-guest="{{ auth()->guest() ? '1' : '' }}"
              data-login-url="{{ route('login') }}"
              data-leaderboard-url="{{ route('leaderboard', ['difficulty' => \App\Models\AdventureScore::TAB]) }}">
         <header class="place">

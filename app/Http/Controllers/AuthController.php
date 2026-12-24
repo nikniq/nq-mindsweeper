@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdventureScore;
 use App\Models\Score;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -170,9 +171,10 @@ class AuthController extends Controller
      */
     public static function welcome(User $user, bool $toIntended = false): RedirectResponse
     {
-        if (Score::claimPending($user) > 0) {
+        $claimedJourney = AdventureScore::claimPending($user);
+        if (Score::claimPending($user) > 0 || $claimedJourney) {
             return redirect()->route('leaderboard')
-                ->with('status', 'Your time is on the leaderboard as '.$user->name.'.');
+                ->with('status', ($claimedJourney ? 'Your journey' : 'Your time').' is on the leaderboard as '.$user->name.'.');
         }
 
         $next = $toIntended ? redirect()->intended(route('game')) : redirect()->route('game');

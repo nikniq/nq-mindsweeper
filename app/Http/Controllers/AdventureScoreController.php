@@ -9,8 +9,9 @@ use Illuminate\Http\Request;
 class AdventureScoreController extends Controller
 {
     /**
-     * Record a finished journey for a signed-in player and return their rank
-     * among every player's best journey.
+     * Record a finished journey and return the player's rank among every
+     * player's best journey. A guest's best journey is held in the session
+     * until they register or log in.
      */
     public function store(Request $request): JsonResponse
     {
@@ -21,6 +22,15 @@ class AdventureScoreController extends Controller
         ]);
 
         $user = $request->user();
+        if (! $user) {
+            $pending = $request->session()->get(AdventureScore::PENDING_KEY);
+            if (! is_array($pending) || $data['score'] > $pending['score']) {
+                $request->session()->put(AdventureScore::PENDING_KEY, $data);
+            }
+
+            return response()->json(['saved' => false], 202);
+        }
+
         $user->adventureScores()->create($data);
 
         $best = (int) $user->adventureScores()->max('score');

@@ -473,7 +473,7 @@
         const route = [...world.places, place().name].join(' → ');
         const crossed = world.places.length;
         overText.textContent = `Your road: ${route}. `
-            + `${crossed ? `You crossed ${crossed} ${crossed === 1 ? 'gate' : 'gates'}, ` : ''}`
+            + `${crossed ? `You crossed ${crossed} ${crossed === 1 ? 'gate' : 'gates'}, ` : 'You '}`
             + `uncovered ${world.explored} cells and gathered ${world.gold} gold. `
             + `Score ${final}${isBest ? ', a new best!' : ` (best ${best}).`}`;
         overEl.hidden = false;
@@ -485,10 +485,6 @@
         const section = $('adventure'), savedEl = $('adv-over-saved');
         const url = section.dataset.saveUrl, board = section.dataset.leaderboardUrl;
         savedEl.replaceChildren();
-        if (!url) {
-            savedEl.innerHTML = `<a href="${section.dataset.loginUrl}">Log in</a> to put your journeys on the <a href="${board}">leaderboard</a>.`;
-            return;
-        }
         savedEl.textContent = 'Saving your journey…';
         try {
             const response = await fetch(url, {
@@ -502,6 +498,10 @@
             });
             if (!response.ok) throw new Error(String(response.status));
             const result = await response.json();
+            if (section.dataset.guest) {
+                savedEl.innerHTML = `<a href="${section.dataset.loginUrl}">Log in</a> or register to put your best journey on the <a href="${board}">leaderboard</a>. It is kept for you until then.`;
+                return;
+            }
             savedEl.innerHTML = `Saved. Your best journey ranks <strong>#${result.rank}</strong> on the <a href="${board}">leaderboard</a>.`;
         } catch (e) {
             savedEl.textContent = 'Your journey could not be saved to the leaderboard.';

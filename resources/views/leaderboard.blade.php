@@ -18,7 +18,7 @@
         @endif
 
         @if ($difficulty === \App\Models\AdventureScore::TAB)
-            <p class="sub">Each player's best journey in adventure mode. Journeys are saved when they end, for players who are logged in.</p>
+            <p class="sub">Each player's best journey in adventure mode. Journeys are saved when they end; a guest's best journey is saved once they register or log in.</p>
             @if ($rows->isEmpty())
                 <p class="empty">No journeys yet. <a href="{{ route('adventure') }}">Set out on one.</a></p>
             @else

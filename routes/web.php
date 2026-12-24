@@ -12,7 +12,7 @@ Route::view('/', 'game', ['difficulties' => Score::DIFFICULTIES])->name('game');
 Route::view('/adventure', 'adventure')->name('adventure');
 Route::get('/leaderboard', [ScoreController::class, 'index'])->name('leaderboard');
 Route::post('/scores', [ScoreController::class, 'store'])->middleware('throttle:30,1')->name('scores.store');
-Route::post('/adventure/scores', [AdventureScoreController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('adventure.scores.store');
+Route::post('/adventure/scores', [AdventureScoreController::class, 'store'])->middleware('throttle:10,1')->name('adventure.scores.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
